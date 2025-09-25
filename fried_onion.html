@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fried Onion Co. | Multi-Page SPA</title>
+  <meta name="description" content="India's premium fried onion producer - multi-page immersive website." />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Roboto&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    /* Reset and base */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #fff8f0;
+      margin:0; padding:0;
+      color: #333;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Playfair Display', serif; color:#3a3a3a; margin-bottom:.5rem; }
+
+    /* Navbar */
+    nav.navbar {
+      background: #fffbe6;
+      box-shadow: 0 2px 8px #fcc10777;
+      font-weight: 500;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+    }
+    .navbar-brand {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffc107 !important;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor:pointer;
+    }
+    .navbar-nav .nav-link {
+      color: #3a3a3a!important;
+      font-size: 1.1rem;
+      margin-left: 1rem;
+      cursor: pointer;
+      transition: color .3s;
+    }
+    .navbar-nav .nav-link.active,
+    .navbar-nav .nav-link:hover {
+      color: #ffc107!important;
+      border-bottom: 2px solid #ffc107;
+    }
+
+    /* Section styling */
+    section {
+      padding: 4rem 1.5rem;
+      min-height: 90vh;
+      display: none;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    section.bg-white {
+      background-color: #fff;
+    }
+
+    .section-title {
+      font-size: 2.8rem;
+      font-weight: 700;
+      text-align: center;
+      color: #3a3a3a;
+      letter-spacing: 2px;
+      margin-bottom: 3rem;
+      text-transform: uppercase;
+      position: relative;
+      font-family: 'Playfair Display', serif;
+    }
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: #ffc107;
+      margin: 12px auto 0;
+      border-radius: 2px;
+      box-shadow: 0 6px 10px #ffc107aa;
+    }
+
+    /* Hero */
+    #home .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1464306076886-c1286fadf397?auto=format&fit=cover&w=1200&q=80') center center/cover no-repeat;
+      opacity: 0.22;
+      z-index: 0;
+    }
+    #home .hero-content {
+      position: relative;
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+      z-index: 1;
+      padding-top: 12vh;
+    }
+    #home h1 {
+      font-size: 3.8rem;
+      font-weight: 700;
+      text-shadow: 1px 2px 11px #fcc10744;
+    }
+    #home p {
+      font-size: 1.5rem;
+      margin: 1.2rem 0 2rem;
+    }
+    #home .btn-lg {
+      font-size: 1.3rem;
+      border-radius: 32px;
+      padding: 0.95rem 2.8rem;
+    }
+
+    /* Product filter */
+    .product-filter {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .product-filter .btn {
+      font-weight: 600;
+      border-radius: 24px;
+      padding: 0.5rem 2rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .product-filter .btn.active {
+      background-color: #ffc107 !important;
+      color: #3a3a3a !important;
+      border-color: #ffc107 !important;
+      box-shadow: 0 0 8px #ffc107bb;
+    }
+    .product-filter .btn:hover:not(.active) {
+      background-color: #fff3cd;
+      color: #3a3a3a;
+    }
+    /* Products grid */
+    .card-product {
+      background: #fff9f4;
+      border-radius: 16px;
+      box-shadow: 0 7px 20px rgb(0 0 0 / 0.14);
+      transition: 0.25s;
+      cursor: pointer;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-product:hover {
+      transform: translateY(-7px) scale(1.04);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+      z-index: 5;
+    }
+    .card-product img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+    .card-product .card-body {
+      padding: 1.5rem 1.8rem;
+      text-align: center;
+      flex-grow: 1;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .card-text {
+      color: #5a5a5a;
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    .btn.product-detail-btn {
+      background-color: #ffc107;
+      color: #3a3a3a;
+      border-radius: 24px;
+      padding: 0.5rem 1.8rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .btn.product-detail-btn:hover {
+      background-color: #e0a800;
+      color: #fff;
+    }
+
+    /* Modal styling */
+    .modal-content {
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff9f4 0%, #fff3cd 100%);
+    }
+
+    /* Milestone timeline */
+    .milestone-timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .milestone-timeline:before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 6px;
+      background: #fcc10733;
+      transform: translateX(-50%);
+      border-radius: 4px;
+    }
+    .milestone {
+      position: relative;
+      width: 48.5%;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 2.2rem;
+      background: #fff;
+      border-radius: 13px;
+      box-shadow: 0 1px 10px #fcc10722;
+    }
+    .milestone.left { left: 0; margin-right: 8px; }
+    .milestone.right { left: 51%; margin-left: 8px; }
+    .milestone:after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #fcc107;
+      border: 4px solid #fff;
+      box-shadow: 0 0 8px #fcc107aa;
+    }
+    .milestone.left:after { right: -33px; }
+    .milestone.right:after { left: -33px; }
+    .milestone h3 { color: #ffd700; margin-bottom: .8rem; }
+
+    @media (max-width: 900px) {
+      .milestone-timeline:before,
+      .milestone.left,
+      .milestone.right {
+        left: 0 !important;
+        width: 100% !important;
+      }
+      .milestone.right { margin-left: 0 !important; }
+      .milestone:after { left: 20px !important; right: auto !important; }
+    }
+
+    /* Testimonials */
+    .testimonial-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      background: #fff9f4;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px #fcc10752;
+      text-align: center;
+    }
+    .testimonial-text {
+      font-style: italic;
+      color: #844b11;
+      font-size: 1.18rem;
+      min-height: 80px;
+      margin-bottom: 0.9rem;
+      transition: opacity 0.5s ease;
+    }
+    .testimonial-author {
+      color: #47360e;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .testimonial-nav {
+      margin-top: 1.2rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .testimonial-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffc107aa;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      outline-offset: 2px;
+    }
+    .testimonial-dot.active, .testimonial-dot:hover {
+      background: #ffc107;
+      box-shadow: 0 0 10px #ffc107dd;
+    }
+
+    /* FAQ Accordion Overrides */
+    .accordion-button:focus {
+      box-shadow: none;
+    }
+
+    /* Contact */
+    #contact iframe {
+      border-radius: 12px;
+      box-shadow: 0 8px 30px #fcc10722;
+      min-height: 250px;
+      border: none;
+      margin-top: 1rem;
+    }
+    .social-icons a {
+      color: #443700;
+      font-size: 2.2rem;
+      margin-right: 1.2rem;
+      transition: color 0.3s ease;
+      text-decoration: none;
+    }
+    .social-icons a:hover {
+      color: #ffc107;
+    }
+
+    /* Back to Top */
+    #backToTop {
+      position: fixed;
+      right: 30px;
+      bottom: 50px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #ffc107;
+      color: #3a3a3a;
+      font-size: 1.6rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px #ffc10770;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      transition: background-color 0.3s ease;
+    }
+    #backToTop:hover {
+      background-color: #e0a800;
+      color: #fff;
+    }
+
+    /* Footer */
+    footer {
+      padding: 1.25rem;
+      background: #222;
+      color: #ffd700;
+      text-align: center;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light sticky-top" role="navigation" aria-label="Main Navigation">
+  <div class="container">
+    <a class="navbar-brand" id="nav-home" tabindex="0">Fried Onion Co.</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+            aria-controls="navMenu" aria-expanded="false" aria-label="Toggle menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a href="#" class="nav-link active" data-target="home" tabindex="0">Home</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="about" tabindex="0">About</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="products" tabindex="0">Products</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="facilities" tabindex="0">Facilities</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="quality" tabindex="0">Quality</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="milestones" tabindex="0">Milestones</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="faq" tabindex="0">FAQ</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="testimonials" tabindex="0">Testimonials</a></li>
+        <li class="nav-item"><a href="#" class="nav-link" data-target="contact" tabindex="0">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Sections -->
+<section id="home" class="active" tabindex="-1">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>Golden, Crispy, Gourmet Fried Onions</h1>
+      <p>India’s most trusted source for premium fried onions, flakes & powder. From farm-fresh onions to global kitchens.</p>
+      <button class="btn btn-warning btn-lg" data-target="products" id="heroDiscoverBtn">Discover Products</button>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="bg-white" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title">About Us</h2>
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-4 mb-md-0">
+        <img src="factory_view.jpg" class="img-fluid rounded shadow" alt="Factory View" loading="lazy">
+      </div>
+      <div class="col-md-6">
+        <h3>Fried Onion Co.—Passionate About Taste</h3>
+        <p class="lead">Since 2005, we have perfected fried onions with a focus on sustainability, flavor, and safety. From Mahuva, Gujarat to international tables, our products are a mark of excellence.</p>
+        <ul>
+          <li>Annual Capacity: <strong>6,000+ tons</strong></li>
+          <li>Zero compromise on hygiene</li>
+          <li>Eco-friendly production & packaging</li>
+          <li>Trusted by chefs, retailers & exporters worldwide</li>
+        </ul>
+        <h5>Mission &amp; Vision</h5>
+        <p><strong>Mission:</strong> To inspire food experiences with onion products of perfect taste and purity.</p>
+        <p><strong>Vision:</strong> Global industry leadership through sustainable innovation and customer delight.</p>
+        <h5>Awards &amp; Recognition</h5>
+        <p>National Food Safety Award 2023. HACCP Gold Star 2024.</p>
+        <a href="FriedOnionCo_Brochure.pdf" class="btn btn-outline-warning btn-sm mt-3" download>Download Brochure</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="products" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title">Our Products</h2>
+    <div class="product-filter mb-4" role="tablist" aria-label="Product categories">
+      <button type="button" class="btn btn-warning active" data-filter="all">All</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="fried">Fried Onions</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="flakes">Flakes</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="powder">Powder</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="chips">Onion Chips</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="rings">Onion Rings</button>
+      <button type="button" class="btn btn-outline-warning" data-filter="powder-gourmet">Gourmet Seasoned Powder</button>
+    </div>
+    <div class="row g-4" id="productGrid">
+      
+      <!-- Existing Products -->
+      <!-- Fried Onions -->
+      <div class="col-md-4 product-item" data-category="fried" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Fried Onions details" onclick="openProductModal('Fried Onions','C:\Users\anass\OneDrive\Desktop\web','Golden and crispy fried onions, batch tested for flavor and lowest moisture. Perfect for snacks and international cuisine.')">
+          <img src="an.jpg" alt="Fried Onions" />
+          <div class="card-body">
+            <h5 class="card-title">Fried Onions</h5>
+            <p class="card-text">Golden, crunchy, low-moisture onions for garnishing, cooking, and snacking.</p>
+            <ul>
+              <li>Nutrition: 450 kcal/100g</li>
+              <li>Moisture: &lt;5%</li>
+              <li>Bulk: from 500kg</li>
+              <li>Packed: Food-grade, recyclable bags</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dehydrated Onion Flakes -->
+      <div class="col-md-4 product-item" data-category="flakes" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Dehydrated Onion Flakes details" onclick="openProductModal('Onion Flakes','https://images.unsplash.com/photo-1532635576-68196e6b6aec?auto=format&fit=crop&w=800&q=80','Fully dehydrated onion flakes, lab-tested for aroma and texture, ideal for food processing and retail.')">
+          <img src="https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=400&q=80" alt="Onion Flakes" />
+          <div class="card-body">
+            <h5 class="card-title">Dehydrated Onion Flakes</h5>
+            <p class="card-text">Natural, aromatic, long-shelf flakes for soups, stews, and seasoning.</p>
+            <ul>
+              <li>Shelf life: 18 months (vacuum packed)</li>
+              <li>Bulk: min 250kg</li>
+              <li>Pure, gluten-free</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onion Powder -->
+      <div class="col-md-4 product-item" data-category="powder" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Onion Powder details" onclick="openProductModal('Onion Powder','https://images.unsplash.com/photo-1519864600261-80827a8b4aa4?auto=format&fit=crop&w=800&q=80','Finest onion powder, tested for chemical safety and consistent flavor. Popular with food manufacturers.')">
+          <img src="https://images.unsplash.com/photo-1464306076886-c1286fadf397?auto=format&fit=crop&w=400&q=80" alt="Onion Powder" />
+          <div class="card-body">
+            <h5 class="card-title">Onion Powder</h5>
+            <p class="card-text">Fine, pure powder for blends, seasoning, and sauces.</p>
+            <ul>
+              <li>Flavor: Rich, uniform</li>
+              <li>Bulk: from 100kg</li>
+              <li>Sulfite-free</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Products Added -->
+
+      <!-- Onion Chips -->
+      <div class="col-md-4 product-item" data-category="chips" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Onion Chips details" onclick="openProductModal('Onion Chips','https://images.unsplash.com/photo-1532635576-68196e6b6aec?auto=format&fit=crop&w=800&q=80','Crunchy and spicy onion chips perfect as a snack or party appetizer. Made from fresh onions with a special seasoning blend.')">
+          <img src="https://images.unsplash.com/photo-1510626176961-4af11a3b9d52?auto=format&fit=crop&w=400&q=80" alt="Onion Chips" />
+          <div class="card-body">
+            <h5 class="card-title">Onion Chips</h5>
+            <p class="card-text">Crispy, spicy onion chips, perfect snack with unique seasoning.</p>
+            <ul>
+              <li>Calories: 480 kcal/100g</li>
+              <li>Gluten-free & vegan</li>
+              <li>Available in 100g & 500g packs</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onion Rings -->
+      <div class="col-md-4 product-item" data-category="rings" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Onion Rings details" onclick="openProductModal('Onion Rings','https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=800&q=80','Perfectly battered and fried onion rings, crispy outside and tender inside, ideal for fast food and party platters.')">
+          <img src="https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=400&q=80" alt="Onion Rings" />
+          <div class="card-body">
+            <h5 class="card-title">Onion Rings</h5>
+            <p class="card-text">Crunchy battered onion rings with golden fried coating.</p>
+            <ul>
+              <li>Ready to fry packs</li>
+              <li>Great for restaurants and catering</li>
+              <li>Sizes: small, medium, large</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gourmet Seasoned Powder -->
+      <div class="col-md-4 product-item" data-category="powder-gourmet" tabindex="0">
+        <div class="card card-product h-100" role="button" aria-pressed="false" aria-label="Gourmet Seasoned Onion Powder details" onclick="openProductModal('Gourmet Seasoned Onion Powder','https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80','Premium quality seasoned onion powder with natural herbs and spices. Ideal for gourmet cooking and seasoning blends.')">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80" alt="Gourmet Seasoned Onion Powder" />
+          <div class="card-body">
+            <h5 class="card-title">Gourmet Seasoned Onion Powder</h5>
+            <p class="card-text">Premium seasoned powder, flavorful and aromatic for gourmet dishes.</p>
+            <ul>
+              <li>Contains natural herbs & spices</li>
+              <li>Great for seasoning blends</li>
+              <li>Pack sizes: 200g, 500g, bulk</li>
+            </ul>
+            <button type="button" class="btn product-detail-btn">View Details</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section id="facilities" class="bg-white" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title">Facilities</h2>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <img src="https://images.unsplash.com/photo-1532635576-68196e6b6aec?auto=format&fit=crop&w=400&q=80" alt="Inspection" class="img-fluid rounded shadow" loading="lazy">
+        <h5>Inspection & Quality</h5>
+        <p>Advanced sampling, sensors, and size/moisture testing guarantee top-grade raw onions.</p>
+      </div>
+      <div class="col-md-4">
+        <img src="https://images.unsplash.com/photo-1519864600261-80827a8b4aa4?auto=format&fit=crop&w=400&q=80" alt="Processing" class="img-fluid rounded shadow" loading="lazy">
+        <h5>Automated Processing</h5>
+        <p>Continuous fryer lines and low-oil absorption optimized for health, taste, and minimal waste.</p>
+      </div>
+      <div class="col-md-4">
+        <img src="https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=400&q=80" alt="Lab & Packaging" class="img-fluid rounded shadow" loading="lazy">
+        <h5>Lab & Packaging</h5>
+        <p>Daily batch lab checks, microbiological safety, and certified eco-friendly packaging.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quality" tabindex="-1" class="text-center">
+  <div class="container">
+    <h2 class="section-title">Quality & Certifications</h2>
+    <p>Certified by <strong>ISO 22000</strong>, <strong>HACCP</strong>, <strong>FDA</strong>, and organic stewardship. Our in-house lab has daily chemical & microbial reports.</p>
+    <a href="certificates.zip" class="btn btn-outline-warning mb-4" download>Download Certificates (ZIP)</a>
+    <div class="d-flex justify-content-center flex-wrap gap-4">
+      <img src="https://via.placeholder.com/110x110?text=ISO+22000" alt="ISO 22000" class="rounded shadow" loading="lazy"/>
+      <img src="https://via.placeholder.com/110x110?text=HACCP" alt="HACCP" class="rounded shadow" loading="lazy"/>
+      <img src="https://via.placeholder.com/110x110?text=FDA" alt="FDA" class="rounded shadow" loading="lazy"/>
+      <img src="https://via.placeholder.com/110x110?text=Organic" alt="Organic Certified" class="rounded shadow" loading="lazy"/>
+    </div>
+  </div>
+</section>
+
+<section id="milestones" class="bg-white" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title">Company Milestones</h2>
+    <div class="milestone-timeline">
+      <div class="milestone left"><h3>2005</h3><p>Founded in Mahuva, Gujarat. First batch produced and market entries.</p></div>
+      <div class="milestone right"><h3>2010</h3><p>Launch of dehydrated flakes; export markets opened (UAE, UK).</p></div>
+      <div class="milestone left"><h3>2015</h3><p>Automation and ISO22000/HACCP lab upgrades.</p></div>
+      <div class="milestone right"><h3>2020</h3><p>Started powder line, eco-packaging, and carbon-neutral certification.</p></div>
+      <div class="milestone left"><h3>2023</h3><p>National Food Safety and HACCP Gold Star awards.</p></div>
+      <div class="milestone right"><h3>2025</h3><p>Global distributor network expanded; new labs & warehouse.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" tabindex="-1" class="py-5">
+  <div class="container">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="accordion" id="faqAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq1"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1">Do you export worldwide?</button></h2>
+        <div id="faqCollapse1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+          <div class="accordion-body">Yes! Fried Onion Co. ships bulk and retail orders worldwide via air and sea freight.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq2"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2">Are products gluten-free?</button></h2>
+        <div id="faqCollapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+          <div class="accordion-body">All products are naturally gluten-free, non-GMO, and FDA certified.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq3"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3">What is your minimum order?</button></h2>
+        <div id="faqCollapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+          <div class="accordion-body">Minimum bulk orders: 100kg powder, 250kg flakes, 500kg fried onions. Retail by request.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="faq4"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4">Are you certified for export?</button></h2>
+        <div id="faqCollapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+          <div class="accordion-body">Yes. Full compliance with ISO, HACCP, FDA, FSSAI, and organic certifications and export docs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title text-warning">Client Testimonials</h2>
+    <div class="testimonial-container">
+      <div class="testimonial-text" id="testimonialText" aria-live="polite" aria-atomic="true"></div>
+      <div class="testimonial-author" id="testimonialAuthor"></div>
+      <div class="testimonial-nav" role="tablist" aria-label="Testimonial Navigation">
+        <button class="testimonial-dot" role="tab" aria-selected="false" aria-controls="testimonial1"></button>
+        <button class="testimonial-dot" role="tab" aria-selected="false" aria-controls="testimonial2"></button>
+        <button class="testimonial-dot" role="tab" aria-selected="false" aria-controls="testimonial3"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="bg-white" tabindex="-1">
+  <div class="container">
+    <h2 class="section-title text-warning">Get in Touch</h2>
+    <div class="row gy-4">
+      <div class="col-md-6">
+        <h4>Contact Info</h4>
+        <p><i class="fas fa-map-marker-alt me-2"></i>123 Onion Lane, Mahuva, Gujarat, India</p>
+        <p><i class="fas fa-envelope me-2"></i><a href="mailto:info@friedonionco.com">info@friedonionco.com</a></p>
+        <p><i class="fas fa-phone me-2"></i>+91-98765-43210</p>
+        <div class="social-icons">
+          <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          <a href="#" title="Facebook"><i class="fab fa-facebook-square"></i></a>
+          <a href="https://www.instagram.com/anas_sorathiya_313" title="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+        <iframe src="https://maps.google.com/maps?q=123%20Onion%20Lane,%20Mahuva,%20Gujarat,%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
+          aria-label="Google Maps" loading="lazy"></iframe>
+      </div>
+      <div class="col-md-6">
+        <h4>Send Us a Message</h4>
+        <form id="contactForm" novalidate>
+          <div class="mb-3">
+            <label for="contactName" class="form-label">Your Name</label>
+            <input type="text" class="form-control" id="contactName" required />
+            <div class="invalid-feedback">Please enter your name.</div>
+          </div>
+          <div class="mb-3">
+            <label for="contactEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="contactEmail" required />
+            <div class="invalid-feedback">Please enter your email address.</div>
+          </div>
+          <div class="mb-3">
+            <label for="contactMessage" class="form-label">Message</label>
+            <textarea class="form-control" id="contactMessage" rows="4" required></textarea>
+            <div class="invalid-feedback">Please enter a message.</div>
+          </div>
+          <button type="submit" class="btn btn-warning btn-lg w-100">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Product Details Modal -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="productModalLabel">Product Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body text-center">
+        <img src="" alt="" id="modalImage" class="img-fluid rounded mb-4 shadow-sm" />
+        <h4 id="modalProductName" class="mb-3"></h4>
+        <p id="modalProductDesc" class="fs-5"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<footer>&copy; 2025 Fried Onion Co. &mdash; The leader in gourmet onions | Gujarat, India</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Navigation SPA-like behavior
+  const navLinks = document.querySelectorAll('.navbar-nav .nav-link, #heroDiscoverBtn, #nav-home');
+  const sections = document.querySelectorAll('section');
+  
+  function activateSection(id) {
+    sections.forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      target.focus();
+    }
+    // Update nav link active state
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.dataset.target === id || (link.id === 'nav-home' && id === 'home')) {
+        link.classList.add('active');
+      }
+    });
+  }
+  // Initialize on page load
+  activateSection('home');
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      let id = link.dataset.target || 'home';
+      activateSection(id);
+      // Close navbar collapse on mobile
+      const bsCollapse = bootstrap.Collapse.getInstance(document.getElementById('navMenu'));
+      if (bsCollapse) bsCollapse.hide();
+    });
+  });
+
+  // Product filtering
+  const filterBtns = document.querySelectorAll('.product-filter button');
+  const productItems = document.querySelectorAll('.product-item');
+  filterBtns.forEach(button => {
+    button.addEventListener('click', () => {
+      filterBtns.forEach(btn => btn.classList.remove('active', 'btn-warning'));
+      filterBtns.forEach(btn => btn.classList.add('btn-outline-warning'));
+      button.classList.add('active', 'btn-warning');
+      button.classList.remove('btn-outline-warning');
+      const filter = button.dataset.filter;
+      productItems.forEach(item => {
+        item.style.display = (filter === 'all' || item.dataset.category === filter) ? '' : 'none';
+      });
+    });
+  });
+  
+  // Product Modal
+  function openProductModal(name, img, desc) {
+    document.getElementById('modalProductName').textContent = name;
+    const modalImg = document.getElementById('modalImage');
+    modalImg.src = img;
+    modalImg.alt = name + ' product';
+    document.getElementById('modalProductDesc').textContent = desc;
+    let modal = new bootstrap.Modal(document.getElementById('productModal'));
+    modal.show();
+  }
+  window.openProductModal = openProductModal; // Expose to global for inline onclick
+
+  // Testimonials slider
+  const testimonials = [
+    ["“Fried Onion Co’s flakes are unmatched in aroma & quality. Our customers love the consistency.”", "— Chef Meera, UK"],
+    ["“Golden onions that maintain crisp even after packaging. Truly premium.”", "— Mr. Kumar, India"],
+    ["“Their onion powder has been a game changer in our spice blends.”", "— SpiceCo, USA"]
+  ];
+  let tIndex = 0;
+  const tText = document.getElementById('testimonialText');
+  const tAuthor = document.getElementById('testimonialAuthor');
+  const tDots = document.querySelectorAll('.testimonial-dot');
+  function showTestimonial(i) {
+    tText.textContent = testimonials[i][0];
+    tAuthor.textContent = testimonials[i][1];
+    tDots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === i);
+      dot.setAttribute('aria-selected', idx === i);
+    });
+    tIndex = i;
+  }
+  tDots.forEach((dot, idx) => dot.addEventListener('click', () => showTestimonial(idx)));
+  showTestimonial(0);
+
+  // Back to top button
+  const backToTopBtn = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTopBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+  });
+  backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Contact form validation
+  const contactForm = document.getElementById('contactForm');
+  contactForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!contactForm.checkValidity()) {
+      e.stopPropagation();
+      contactForm.classList.add('was-validated');
+      return;
+    }
+    const name = document.getElementById('contactName').value;
+    alert(`Thank you, ${name}! Your message has been sent.`);
+    contactForm.reset();
+    contactForm.classList.remove('was-validated');
+  });
+</script>
+
+</body>
+</html>
